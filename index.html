@@ -208,6 +208,23 @@ footer {
   padding: 18px 0;
   color: #62665D;
   font-size: 12px;
+
+/* MOBILE DATE INPUT FIX */
+
+input[type="date"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 }
 </style>
 </head>
