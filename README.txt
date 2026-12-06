@@ -1,0 +1,1 @@
+Upload the contents of this folder to a GitHub repository root. In Settings > Pages, deploy from main / (root). Open the published HTTPS URL in Safari, Share > Add to Home Screen. Data is local to each browser/app; export backups. Offline use requires a successful first online load. For local desktop testing: python -m http.server 8000, then open http://localhost:8000.

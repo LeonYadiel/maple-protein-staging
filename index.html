@@ -1,0 +1,830 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#252825">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<title>Maple Protein Tracker</title>
+
+<style>
+/* MOMIJI DESIGN PALETTE */
+
+:root {
+  --washi: #F5F0E6;
+  --sumi: #252825;
+  --momiji: #B83D32;
+  --matcha: #B7C4A3;
+  --gold: #C3A36B;
+  --surface: #FFFCF6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font: 16px/1.5 "Noto Sans JP", system-ui, sans-serif;
+  background: var(--washi);
+  color: var(--sumi);
+  margin: auto;
+  max-width: 720px;
+  padding: 20px;
+}
+
+/* APPLICATION HEADER */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0 20px;
+}
+
+.app-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+h1, h2 {
+  font-family: "Noto Serif JP", Georgia, serif;
+  letter-spacing: 0.3px;
+}
+
+h1 {
+  font-size: 26px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 19px;
+}
+
+.subtitle {
+  color: var(--momiji);
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin: 6px 0 0;
+}
+
+.tagline {
+  color: #62665D;
+  font-size: 14px;
+}
+
+/* APPLICATION CARDS */
+
+section {
+  background: var(--surface);
+  border: 1px solid #D8CBB5;
+  border-radius: 18px;
+  padding: 18px;
+  margin: 14px 0;
+  box-shadow: 0 3px 12px #25282508;
+}
+
+section:first-of-type {
+  background: var(--sumi);
+  color: var(--washi);
+  border-color: var(--sumi);
+}
+
+section:first-of-type h2 {
+  color: var(--gold);
+  font-size: 26px;
+}
+
+section:first-of-type p {
+  color: var(--matcha);
+}
+
+/* INPUTS AND BUTTONS */
+
+input, select, button {
+  font: inherit;
+  padding: 11px;
+  border: 1px solid #D8CBB5;
+  border-radius: 9px;
+  max-width: 100%;
+}
+
+input, select {
+  background: var(--surface);
+  color: var(--sumi);
+  width: 100%;
+  margin: 5px 0 10px;
+}
+
+button {
+  background: var(--momiji);
+  color: var(--washi);
+  border: 0;
+  cursor: pointer;
+  margin: 4px 0;
+}
+
+button.secondary {
+  background: var(--matcha);
+  color: var(--sumi);
+}
+
+button:active {
+  opacity: 0.8;
+}
+
+label {
+  font-size: 14px;
+}
+
+small {
+  color: #62665D;
+}
+
+progress {
+  width: 100%;
+  height: 16px;
+  accent-color: var(--gold);
+}
+
+/* PROTEIN STATISTICS */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stats div {
+  background: var(--washi);
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #D8CBB5;
+}
+
+.stats strong {
+  display: block;
+  font-size: clamp(14px, 4vw, 22px);
+  overflow-wrap: anywhere;
+}
+
+.entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #E5DED0;
+  padding: 8px 0;
+}
+
+.entry > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  background: var(--momiji);
+  height: 12px;
+  border-radius: 5px;
+}
+
+.chartrow {
+  display: grid;
+  grid-template-columns: 65px 1fr 65px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  margin: 5px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 18px 0;
+  color: #62665D;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- APPLICATION HEADER -->
+
+<header class="app-header">
+  <img class="app-icon"
+       src="icon-192.png"
+       alt="Momiji maple leaf">
+  <div>
+    <h1>Maple Protein Tracker</h1>
+    <p class="subtitle">紅葉 · MOMIJI</p>
+  </div>
+</header>
+
+<p class="tagline">
+  Fuel your progress, one meal at a time.
+</p>
+
+<!-- DAILY PROTEIN GOAL -->
+
+<section>
+  <label for="date">Log date</label>
+  <input type="date" id="date">
+
+  <label for="goal">Daily protein goal (g)</label>
+  <input id="goal" type="number"
+         min="1" max="500" value="110">
+
+  <h2 id="today"></h2>
+  <progress id="progress" max="110" value="0"></progress>
+  <p id="remaining"></p>
+</section>
+
+<!-- QUICK LOG -->
+
+<section>
+  <h2>Quick log</h2>
+
+  <input id="quickname"
+         placeholder="Food or meal name">
+
+  <input id="quickg" type="number"
+         min="0" step="0.1"
+         placeholder="Protein grams">
+
+  <button id="quick">Log protein</button>
+</section>
+
+<!-- MEAL CALCULATOR -->
+
+<section>
+  <h2>Meal calculator</h2>
+
+  <input id="mealname" placeholder="Meal name">
+
+  <label for="food">Food and preparation</label>
+  <select id="food"></select>
+
+  <label for="weight">Food weight (grams)</label>
+  <input id="weight" type="number"
+         min="0" step="0.1"
+         placeholder="e.g. 150">
+
+  <label for="rate">Protein per 100 g (editable)</label>
+  <input id="rate" type="number"
+         min="0" max="100" step="0.1">
+
+  <p id="estimate"></p>
+
+  <button id="add">Add ingredient</button>
+
+  <div id="ingredients"></div>
+
+  <h2 id="mealtotal"></h2>
+
+  <button id="saveMeal">Log meal</button>
+
+  <button class="secondary" id="preset">
+    Save as preset
+  </button>
+
+  <select id="presets">
+    <option value="">Load saved meal</option>
+  </select>
+
+  <small>
+    Generic estimates; use package labels for greater
+    accuracy. Weigh food in the preparation state selected.
+  </small>
+</section>
+
+<!-- DAILY LOG -->
+
+<section>
+  <h2>Daily log</h2>
+  <div id="entries"></div>
+</section>
+
+<!-- INTAKE HISTORY -->
+
+<section>
+  <h2>Intake history</h2>
+
+  <div class="stats" id="stats"></div>
+
+  <p id="averages"></p>
+
+  <select id="period">
+    <option value="7">Last 7 days</option>
+    <option value="30">Last 30 days</option>
+  </select>
+
+  <div id="chart"></div>
+
+  <small>
+    Week = Monday through Sunday; month = calendar month.
+    Totals include entries through the selected date;
+    averages include unlogged days as zero.
+  </small>
+</section>
+
+<!-- DATA MANAGEMENT -->
+
+<section>
+  <h2>Data</h2>
+
+  <button id="export">Export backup</button>
+
+  <label for="import">
+    Restore backup (replaces current data)
+  </label>
+
+  <input type="file" id="import"
+         accept="application/json">
+
+  <p>
+    <small>
+      Stored locally in this browser, not synced to a
+      server. Export regularly. Private browsing or
+      clearing site data may erase records.
+    </small>
+  </p>
+</section>
+
+<footer>
+  毎日、少しずつ
+  <br>
+  A little every day.
+  <br><br>
+  Maple Protein · Momiji Edition
+</footer>
+
+<!-- APPLICATION LOGIC -->
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const foods = {
+  'Salmon, raw': 20,
+  'Salmon, cooked': 25,
+  'Shrimp, raw': 20,
+  'Shrimp, cooked': 24,
+  'White rice, dry': 7,
+  'White rice, cooked': 2.7,
+  'Chicken breast, raw': 23,
+  'Chicken breast, cooked': 31,
+  'Sardines, canned drained': 24.6,
+  'Whole egg': 12.6,
+  'Whole milk': 3.2,
+  'Oats, dry': 13.2,
+  'Black beans, cooked': 8.9,
+  'Pork loin, cooked': 27,
+  'Greek yogurt, plain': 10,
+  'Custom food': 0
+};
+
+let data = {
+  goal: 110,
+  logs: [],
+  presets: []
+};
+
+let meal = [];
+
+try {
+  data = JSON.parse(
+    localStorage.getItem('mapleProteinV1')
+  ) || data;
+} catch {}
+
+/* LOCAL STORAGE */
+
+function persist() {
+  try {
+    localStorage.setItem(
+      'mapleProteinV1',
+      JSON.stringify(data)
+    );
+  } catch {
+    alert(
+      'Browser storage unavailable. Export a backup before leaving.'
+    );
+  }
+}
+
+/* UTILITY FUNCTIONS */
+
+function day(d) {
+  return `${d.getFullYear()}-${String(
+    d.getMonth() + 1
+  ).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
+}
+
+function shift(d, n) {
+  let x = new Date(d);
+  x.setDate(x.getDate() + n);
+  return x;
+}
+
+function fmt(n) {
+  return Number(n.toFixed(1)) + ' g';
+}
+
+function sum(a) {
+  return a.reduce((s, x) => s + x.protein, 0);
+}
+
+function el(tag, t) {
+  let e = document.createElement(tag);
+  e.textContent = t;
+  return e;
+}
+
+function total(d) {
+  return sum(data.logs.filter(x => x.date === d));
+}
+
+/* RENDER DASHBOARD */
+
+function render() {
+  let d = $('date').value;
+
+  if (!d) return;
+
+  let dt = new Date(d + 'T12:00:00');
+  let v = total(d);
+  let g = data.goal;
+
+  $('today').textContent = fmt(v) + ' / ' + fmt(g);
+  $('progress').max = g;
+  $('progress').value = v;
+
+  $('remaining').textContent =
+    v >= g ? 'Goal reached!' : fmt(g - v) + ' remaining';
+
+  let entries = $('entries');
+  entries.replaceChildren();
+
+  data.logs.filter(x => x.date === d).forEach(x => {
+    let r = el('div', '');
+    r.className = 'entry';
+
+    let desc = el('div', x.name + ' · ' + fmt(x.protein));
+
+    if (x.items) {
+      desc.append(
+        el(
+          'small',
+          ' (' + x.items.map(
+            i => i.name + ' ' + i.weight + ' g'
+          ).join(', ') + ')'
+        )
+      );
+    }
+
+    let b = el('button', 'Delete');
+    b.className = 'secondary';
+
+    b.onclick = () => {
+      data.logs = data.logs.filter(y => y.id !== x.id);
+      persist();
+      render();
+    };
+
+    r.append(desc, b);
+    entries.append(r);
+  });
+
+  if (!entries.children.length) {
+    entries.textContent = 'No meals logged yet.';
+  }
+
+  let w = day(shift(dt, -((dt.getDay() + 6) % 7)));
+  let m = d.slice(0, 7) + '-01';
+
+  let wt = sum(
+    data.logs.filter(x => x.date >= w && x.date <= d)
+  );
+
+  let mt = sum(
+    data.logs.filter(x => x.date >= m && x.date <= d)
+  );
+
+  $('stats').replaceChildren();
+
+  [
+    ['Day', v],
+    ['Week', wt],
+    ['Month', mt]
+  ].forEach(([k, n]) => {
+    let box = el('div', k);
+    box.append(el('strong', fmt(n)));
+    $('stats').append(box);
+  });
+
+  $('averages').textContent =
+    'Week average: ' +
+    fmt(wt / ((dt.getDay() + 6) % 7 + 1)) +
+    ' · Month average: ' +
+    fmt(mt / dt.getDate());
+
+  let days = Number($('period').value);
+
+  let arr = Array.from(
+    { length: days },
+    (_, i) => day(shift(dt, i - days + 1))
+  );
+
+  let max = Math.max(g, ...arr.map(total));
+
+  $('chart').replaceChildren();
+
+  arr.forEach(k => {
+    let r = el('div', '');
+    r.className = 'chartrow';
+
+    let b = el('div', '');
+    b.className = 'bar';
+    b.style.width = (100 * total(k) / max) + '%';
+
+    r.append(
+      el('span', k.slice(5)),
+      b,
+      el('span', fmt(total(k)))
+    );
+
+    $('chart').append(r);
+  });
+}
+
+/* PROTEIN LOGGING */
+
+function log(name, protein, items) {
+  if (
+    !$('date').value ||
+    !Number.isFinite(protein) ||
+    protein <= 0
+  ) {
+    return alert('Enter a date and positive protein amount.');
+  }
+
+  data.logs.push({
+    id: Date.now() + Math.random(),
+    date: $('date').value,
+    name,
+    protein,
+    items
+  });
+
+  persist();
+  render();
+}
+
+/* MEAL CALCULATOR */
+
+function mealRender() {
+  $('ingredients').replaceChildren();
+
+  meal.forEach((x, i) => {
+    let r = el('div', '');
+    r.className = 'entry';
+
+    let b = el('button', 'Remove');
+    b.className = 'secondary';
+
+    b.onclick = () => {
+      meal.splice(i, 1);
+      mealRender();
+    };
+
+    r.append(
+      el(
+        'span',
+        x.name + ' · ' + x.weight + ' g · ' + fmt(x.protein)
+      ),
+      b
+    );
+
+    $('ingredients').append(r);
+  });
+
+  $('mealtotal').textContent =
+    'Meal protein: ' + fmt(sum(meal));
+}
+
+function estimate() {
+  $('estimate').textContent =
+    'Estimated protein: ' +
+    fmt(
+      (Number($('weight').value) || 0) *
+      (Number($('rate').value) || 0) / 100
+    );
+}
+
+function presets() {
+  $('presets').replaceChildren(
+    new Option('Load saved meal', '')
+  );
+
+  data.presets.forEach((p, i) => {
+    $('presets').add(new Option(p.name, i));
+  });
+}
+
+/* INITIALIZE APPLICATION */
+
+$('date').value = day(new Date());
+$('goal').value = data.goal;
+
+Object.keys(foods).forEach(k => {
+  $('food').add(new Option(k, k));
+});
+
+$('rate').value = foods[$('food').value];
+
+$('food').onchange = () => {
+  $('rate').value = foods[$('food').value];
+  estimate();
+};
+
+$('weight').oninput = $('rate').oninput = estimate;
+
+$('date').onchange = $('period').onchange = render;
+
+$('goal').onchange = () => {
+  let g = Number($('goal').value);
+
+  if (g > 0 && g <= 500) {
+    data.goal = g;
+    persist();
+    render();
+  } else {
+    $('goal').value = data.goal;
+  }
+};
+
+/* QUICK LOG EVENTS */
+
+$('quick').onclick = () => {
+  let p = Number($('quickg').value);
+
+  if (p > 0) {
+    log($('quickname').value || 'Quick protein', p);
+    $('quickg').value = '';
+    $('quickname').value = '';
+  } else {
+    alert('Enter protein grams.');
+  }
+};
+
+/* MEAL EVENTS */
+
+$('add').onclick = () => {
+  let w = Number($('weight').value);
+  let r = Number($('rate').value);
+
+  if (w <= 0 || r < 0 || r > 100) {
+    return alert('Check weight and protein rate.');
+  }
+
+  meal.push({
+    name: $('food').value,
+    weight: w,
+    protein: w * r / 100
+  });
+
+  mealRender();
+  $('weight').value = '';
+  estimate();
+};
+
+$('saveMeal').onclick = () => {
+  if (sum(meal) <= 0) {
+    return alert('Add ingredients first.');
+  }
+
+  log(
+    $('mealname').value || 'Meal',
+    sum(meal),
+    meal.slice()
+  );
+
+  meal = [];
+  $('mealname').value = '';
+  mealRender();
+};
+
+/* MEAL PRESETS */
+
+$('preset').onclick = () => {
+  if (!meal.length || !$('mealname').value.trim()) {
+    return alert('Name the meal and add ingredients first.');
+  }
+
+  data.presets.push({
+    name: $('mealname').value,
+    items: meal.slice()
+  });
+
+  persist();
+  presets();
+};
+
+$('presets').onchange = () => {
+  if ($('presets').value === '') return;
+
+  let p = data.presets[Number($('presets').value)];
+
+  meal = p.items.map(x => ({ ...x }));
+  $('mealname').value = p.name;
+
+  mealRender();
+  $('presets').value = '';
+};
+
+/* EXPORT BACKUP */
+
+$('export').onclick = () => {
+  let a = document.createElement('a');
+
+  a.href = URL.createObjectURL(
+    new Blob(
+      [JSON.stringify(data)],
+      { type: 'application/json' }
+    )
+  );
+
+  a.download = 'maple-protein-backup.json';
+  a.click();
+
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+/* RESTORE BACKUP */
+
+$('import').onchange = async () => {
+  try {
+    let x = JSON.parse(
+      await $('import').files[0].text()
+    );
+
+    if (
+      !Array.isArray(x.logs) ||
+      !Array.isArray(x.presets) ||
+      !Number.isFinite(x.goal) ||
+      x.goal <= 0 ||
+      x.logs.some(
+        y =>
+          typeof y.date !== 'string' ||
+          !Number.isFinite(y.protein) ||
+          y.protein < 0
+      ) ||
+      x.presets.some(y => !Array.isArray(y.items))
+    ) {
+      throw Error();
+    }
+
+    if (confirm('Replace current records with backup?')) {
+      data = x;
+      persist();
+      $('goal').value = data.goal;
+      presets();
+      render();
+    }
+  } catch {
+    alert('Invalid backup file.');
+  }
+};
+
+/* START APPLICATION */
+
+estimate();
+mealRender();
+presets();
+render();
+
+</script>
+
+<!-- SERVICE WORKER -->
+
+<script>
+if (
+  "serviceWorker" in navigator &&
+  location.protocol !== "file:"
+) {
+  navigator.serviceWorker
+    .register("./sw.js")
+    .catch(console.error);
+}
+</script>
+
+</body>
+</html>
