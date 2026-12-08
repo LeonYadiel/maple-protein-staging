@@ -320,6 +320,12 @@ section {
     <option value="">Load saved meal</option>
   </select>
 
+<!-- Delete saved meal preset -->
+
+  <button class="secondary" id="deletePreset">
+  Delete selected preset
+  </button>
+
   <small>
     Generic estimates; use package labels for greater
     accuracy. Weigh food in the preparation state selected.
@@ -770,7 +776,33 @@ $('presets').onchange = () => {
   $('mealname').value = p.name;
 
   mealRender();
-  $('presets').value = '';
+};
+
+// Delete saved meal preset
+
+$('deletePreset').onclick = () => {
+  const selected = $('presets').value;
+
+  // Ensure a preset is selected
+  if (selected === '') {
+    return alert('Select a meal preset first.');
+  }
+
+  const index = Number(selected);
+  const preset = data.presets[index];
+
+  // Validate the selected preset
+  if (!preset) return;
+
+  // Confirm deletion
+  if (!confirm(`Delete "${preset.name}"?`)) return;
+
+  // Remove the selected preset
+  data.presets.splice(index, 1);
+
+  // Save changes and refresh dropdown
+  persist();
+  presets();
 };
 
 /* EXPORT BACKUP */
