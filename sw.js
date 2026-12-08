@@ -1,5 +1,6 @@
 
-const CACHE = 'staging-maple-protein-v1.2';
+const CACHE_PREFIX = 'staging-maple-protein-';
+const CACHE = CACHE_PREFIX + 'v1.4';
 
 const FILES = [
   './',
@@ -22,7 +23,7 @@ self.addEventListener('activate', e => {
     caches.keys()
       .then(keys => Promise.all(
         keys.filter(k =>
-          k.startsWith('staging-maple-protein-') &&
+          k.startsWith(CACHE_PREFIX) &&
           k !== CACHE
         ).map(k => caches.delete(k))
       ))
@@ -33,7 +34,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (
     e.request.method !== 'GET' ||
-    new URL(e.request.url).origin !== self.location.origin
+    !e.request.url.startsWith(self.registration.scope)
   ) return;
 
   e.respondWith(
