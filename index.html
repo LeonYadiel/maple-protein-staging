@@ -203,12 +203,14 @@ progress {
   margin: 5px 0;
 }
 
+
 footer {
   text-align: center;
   padding: 18px 0;
   color: #62665D;
   font-size: 12px;
 }
+
 /* MOBILE DATE INPUT FIX */
 
 input[type="date"] {
@@ -220,18 +222,22 @@ input[type="date"] {
   -webkit-appearance: none;
   appearance: none;
 }
+
 input[type="date"]::-webkit-date-and-time-value {
   text-align: left;
   min-width: 0;
   margin: 0;
 }
+
 input[type="date"]::-webkit-datetime-edit {
   padding: 0;
   min-width: 0;
 }
+
 section {
   min-width: 0;
 }
+
 </style>
 </head>
 
@@ -428,7 +434,7 @@ let meal = [];
 
 try {
   data = JSON.parse(
-    localStorage.getItem('mapleProteinStagingV1')
+    localStorage.getItem('mapleProteinV1')
   ) || data;
 } catch {}
 
@@ -437,7 +443,7 @@ try {
 function persist() {
   try {
     localStorage.setItem(
-      'mapleProteinStagingV1',
+      'mapleProteinV1',
       JSON.stringify(data)
     );
   } catch {
@@ -758,11 +764,27 @@ $('preset').onclick = () => {
     return alert('Name the meal and add ingredients first.');
   }
 
-  data.presets.push({
-    name: $('mealname').value,
-    items: meal.slice()
-  });
+// Prevent duplicate meal preset names
+const presetName = $('mealname').value.trim();
 
+const existingIndex = data.presets.findIndex(
+  p => p.name.trim().toLowerCase() === presetName.toLowerCase()
+);
+
+const newPreset = {
+  name: presetName,
+  items: meal.map(x => ({ ...x }))
+};
+
+if (existingIndex !== -1) {
+  if (!confirm(`Overwrite "${data.presets[existingIndex].name}"?`)) {
+    return;
+  }
+
+  data.presets[existingIndex] = newPreset;
+} else {
+  data.presets.push(newPreset);
+}
   persist();
   presets();
 };
