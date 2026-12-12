@@ -976,10 +976,13 @@ loadFoodDatabase();
 
 $('food').onchange = updateSelectedFood;
 
-$('foodCategory').onchange = filterFoods;
+$('foodCategory').onchange = () => {
+  $('foodSearch').value = '';
+  filterFoods();
+};
 
 $('foodSearch').oninput = filterFoods;
-
+  
 $('weight').oninput = $('rate').oninput = estimate;
 
 $('date').onchange = $('period').onchange = render;
