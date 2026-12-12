@@ -567,6 +567,7 @@ function filterFoods() {
     return;
   }
 
+  // Filter database foods
   const filtered = foodLibrary.filter(food => {
     const matchesCategory =
       category === 'all' || food.category === category;
@@ -579,35 +580,30 @@ function filterFoods() {
 
   dropdown.replaceChildren();
 
+  // Handle empty search results
   if (!filtered.length) {
     const option = new Option('No matching foods', '');
     option.disabled = true;
     dropdown.add(option);
+    dropdown.value = '';
+
+    updateSelectedFood();
+    return;
   }
 
+  // Populate matching foods
   filtered.forEach(food => {
     dropdown.add(new Option(food.name, food.name));
   });
 
-  dropdown.add(new Option('Custom food', 'Custom food'));
-
-  if ([...dropdown.options].some(o =>
-    !o.disabled && o.value === previous
-  )) {
+  // Preserve selection only if still available
+  if (filtered.some(food => food.name === previous)) {
     dropdown.value = previous;
-  } else if (!filtered.length) {
-    dropdown.value = '';
+  } else {
+    dropdown.selectedIndex = 0;
   }
 
   updateSelectedFood();
-
-  if (
-    previous === 'Custom food' &&
-    dropdown.value === 'Custom food'
-  ) {
-    $('rate').value = previousRate;
-    estimate();
-  }
 }
 
 /* UPDATE SELECTED FOOD */
@@ -706,6 +702,12 @@ async function loadFoodDatabase() {
   }
 
   populateCategories();
+
+  // Fall back to manual entry if the database is unavailable
+  if (!foodLibrary.length) {
+    $('foodCategory').value = 'custom';
+  }
+
   filterFoods();
 
   dropdown.disabled = false;
@@ -1011,23 +1013,29 @@ $('quick').onclick = () => {
 /* MEAL EVENTS */
 
 $('add').onclick = () => {
-  let w = Number($('weight').value);
-  let r = Number($('rate').value);
+  const name = $('food').value;
+  const w = Number($('weight').value);
+  const r = Number($('rate').value);
+
+  if (!name) {
+    return alert('Select a food first.');
+  }
+
+  if (!Number.isFinite(w) || w <= 0) {
+    return alert('Enter a food weight greater than zero.');
+  }
 
   if (
-    !$('food').value ||
     !$('rate').value.trim() ||
-    !Number.isFinite(w) ||
     !Number.isFinite(r) ||
-    w <= 0 ||
     r < 0 ||
     r > 100
   ) {
-    return alert('Check food selection, weight and protein rate.');
+    return alert('Enter a protein rate between 0 and 100 g.');
   }
 
   meal.push({
-    name: $('food').value,
+    name,
     weight: w,
     protein: w * r / 100
   });
