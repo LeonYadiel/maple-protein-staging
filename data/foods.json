@@ -1,0 +1,61 @@
+[
+  {"id":"chicken-breast","name":"Chicken breast, cooked","category":"meat","protein":31,"calories":165,"carbs":0,"fat":3.6},
+  {"id":"turkey-breast","name":"Turkey breast, cooked","category":"meat","protein":29,"calories":135,"carbs":0,"fat":1.8},
+  {"id":"ground-beef","name":"Lean ground beef, cooked","category":"meat","protein":26,"calories":217,"carbs":0,"fat":12},
+  {"id":"pork-loin","name":"Pork loin, cooked","category":"meat","protein":27,"calories":196,"carbs":0,"fat":8},
+  {"id":"chicken-thigh","name":"Chicken thigh, cooked","category":"meat","protein":26,"calories":209,"carbs":0,"fat":11},
+
+  {"id":"salmon","name":"Salmon, cooked","category":"seafood","protein":25,"calories":206,"carbs":0,"fat":12},
+  {"id":"tuna","name":"Tuna, canned in water","category":"seafood","protein":25.5,"calories":116,"carbs":0,"fat":0.8},
+  {"id":"shrimp","name":"Shrimp, cooked","category":"seafood","protein":24,"calories":99,"carbs":0.2,"fat":0.3},
+  {"id":"sardines","name":"Sardines, canned drained","category":"seafood","protein":24.6,"calories":208,"carbs":0,"fat":11.5},
+  {"id":"cod","name":"Cod, cooked","category":"seafood","protein":23,"calories":105,"carbs":0,"fat":0.9},
+
+  {"id":"egg","name":"Whole egg, boiled","category":"dairy","protein":12.6,"calories":155,"carbs":1.1,"fat":10.6},
+  {"id":"greek-yogurt","name":"Greek yogurt, plain nonfat","category":"dairy","protein":10,"calories":59,"carbs":3.6,"fat":0.4},
+  {"id":"cottage-cheese","name":"Cottage cheese","category":"dairy","protein":11,"calories":98,"carbs":3.4,"fat":4.3},
+  {"id":"whole-milk","name":"Whole milk","category":"dairy","protein":3.2,"calories":61,"carbs":4.8,"fat":3.3},
+  {"id":"cheddar","name":"Cheddar cheese","category":"dairy","protein":25,"calories":403,"carbs":1.3,"fat":33},
+
+  {"id":"white-rice","name":"White rice, cooked","category":"grains","protein":2.7,"calories":130,"carbs":28.2,"fat":0.3},
+  {"id":"brown-rice","name":"Brown rice, cooked","category":"grains","protein":2.7,"calories":123,"carbs":25.6,"fat":1},
+  {"id":"oatmeal","name":"Oatmeal, cooked in water","category":"grains","protein":2.5,"calories":71,"carbs":12,"fat":1.5},
+  {"id":"quinoa","name":"Quinoa, cooked","category":"grains","protein":4.4,"calories":120,"carbs":21.3,"fat":1.9},
+  {"id":"whole-wheat-bread","name":"Whole wheat bread","category":"grains","protein":12,"calories":247,"carbs":41,"fat":3.4},
+
+  {"id":"black-beans","name":"Black beans, cooked","category":"legumes","protein":8.9,"calories":132,"carbs":23.7,"fat":0.5},
+  {"id":"lentils","name":"Lentils, cooked","category":"legumes","protein":9,"calories":116,"carbs":20.1,"fat":0.4},
+  {"id":"chickpeas","name":"Chickpeas, cooked","category":"legumes","protein":8.9,"calories":164,"carbs":27.4,"fat":2.6},
+  {"id":"kidney-beans","name":"Kidney beans, cooked","category":"legumes","protein":8.7,"calories":127,"carbs":22.8,"fat":0.5},
+  {"id":"edamame","name":"Edamame, cooked","category":"legumes","protein":11.9,"calories":121,"carbs":8.9,"fat":5.2},
+
+  {"id":"broccoli","name":"Broccoli, cooked","category":"vegetables","protein":2.4,"calories":35,"carbs":7.2,"fat":0.4},
+  {"id":"spinach","name":"Spinach, cooked","category":"vegetables","protein":3,"calories":23,"carbs":3.8,"fat":0.3},
+  {"id":"carrot","name":"Carrots, cooked","category":"vegetables","protein":0.8,"calories":35,"carbs":8.2,"fat":0.2},
+  {"id":"potato","name":"Potato, baked","category":"vegetables","protein":2.5,"calories":93,"carbs":21.2,"fat":0.1},
+  {"id":"green-peas","name":"Green peas, cooked","category":"vegetables","protein":5.4,"calories":84,"carbs":15.6,"fat":0.2},
+
+  {"id":"banana","name":"Banana","category":"fruits","protein":1.1,"calories":89,"carbs":22.8,"fat":0.3},
+  {"id":"apple","name":"Apple","category":"fruits","protein":0.3,"calories":52,"carbs":13.8,"fat":0.2},
+  {"id":"strawberries","name":"Strawberries","category":"fruits","protein":0.7,"calories":32,"carbs":7.7,"fat":0.3},
+  {"id":"orange","name":"Orange","category":"fruits","protein":0.9,"calories":47,"carbs":11.8,"fat":0.1},
+  {"id":"blueberries","name":"Blueberries","category":"fruits","protein":0.7,"calories":57,"carbs":14.5,"fat":0.3},
+
+  {"id":"almonds","name":"Almonds","category":"nuts","protein":21.2,"calories":579,"carbs":21.6,"fat":49.9},
+  {"id":"peanuts","name":"Peanuts, dry roasted","category":"nuts","protein":24.4,"calories":587,"carbs":21.3,"fat":49.7},
+  {"id":"walnuts","name":"Walnuts","category":"nuts","protein":15.2,"calories":654,"carbs":13.7,"fat":65.2},
+  {"id":"pumpkin-seeds","name":"Pumpkin seed kernels","category":"nuts","protein":30,"calories":559,"carbs":10.7,"fat":49},
+  {"id":"chia-seeds","name":"Chia seeds","category":"nuts","protein":16.5,"calories":486,"carbs":42.1,"fat":30.7},
+
+  {"id":"popcorn","name":"Popcorn, air-popped","category":"snacks","protein":12.9,"calories":387,"carbs":77.8,"fat":4.5},
+  {"id":"pretzels","name":"Pretzels","category":"snacks","protein":10,"calories":380,"carbs":80,"fat":3},
+  {"id":"rice-cakes","name":"Rice cakes, plain","category":"snacks","protein":8,"calories":387,"carbs":81,"fat":2.8},
+  {"id":"dark-chocolate","name":"Dark chocolate, 70-85%","category":"snacks","protein":7.8,"calories":598,"carbs":45.9,"fat":42.6},
+  {"id":"granola","name":"Granola","category":"snacks","protein":10,"calories":471,"carbs":64,"fat":20},
+
+  {"id":"tofu","name":"Firm tofu","category":"plant","protein":17.3,"calories":144,"carbs":2.8,"fat":8.7},
+  {"id":"tempeh","name":"Tempeh, cooked","category":"plant","protein":19.9,"calories":195,"carbs":7.6,"fat":11.4},
+  {"id":"seitan","name":"Seitan, prepared","category":"plant","protein":24,"calories":141,"carbs":12,"fat":2},
+  {"id":"soy-milk","name":"Soy milk, unsweetened","category":"plant","protein":3.3,"calories":33,"carbs":1.8,"fat":1.8},
+  {"id":"hummus","name":"Hummus, prepared","category":"plant","protein":7.9,"calories":166,"carbs":14.3,"fat":9.6}
+]
