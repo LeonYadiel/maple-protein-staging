@@ -390,14 +390,9 @@ input[readonly] {
     min="0" step="0.1"
     placeholder="e.g. 150">
 
-  <label for="servingSize">Reference serving size (g)</label>
-  <input id="servingSize" type="number"
-    min="0.1" step="0.1"
-    value="100" readonly>
-
-  <label for="rate" id="rateLabel">Protein per 100 g</label>
+  <label for="rate">Protein per 100 g</label>
   <input id="rate" type="number"
-    min="0" step="0.1"
+    min="0" max="100" step="0.1"
     readonly>
 
   <p id="estimate"></p>
@@ -617,18 +612,8 @@ function updateSelectedFood() {
   const name = $('food').value;
   const isCustom = name === 'Custom food';
 
-  // Reset reference serving size
-  $('servingSize').value = 100;
-  $('servingSize').readOnly = !isCustom;
-
-  // Configure protein input
   $('rate').value = name ? (foods[name] ?? 0) : '';
   $('rate').readOnly = !isCustom;
-
-  // Update nutritional label
-  $('rateLabel').textContent = isCustom
-    ? 'Protein per serving (g)'
-    : 'Protein per 100 g';
 
   $('add').disabled = !name;
 
@@ -749,7 +734,7 @@ try {
 function persist() {
   try {
     localStorage.setItem(
-      'mapleProteinStagingV1',
+      'mapleProteinV1',
       JSON.stringify(data)
     );
   } catch {
@@ -961,32 +946,13 @@ function mealRender() {
     'Meal protein: ' + fmt(sum(meal));
 }
 
-/* CENTRALIZED PROTEIN CALCULATION */
-
-function calculateProtein(weight, rate, servingSize) {
-  if (
-    !Number.isFinite(weight) ||
-    !Number.isFinite(rate) ||
-    !Number.isFinite(servingSize) ||
-    weight <= 0 ||
-    servingSize <= 0 ||
-    rate < 0 ||
-    rate > servingSize
-  ) {
-    return 0;
-  }
-
-  return (weight / servingSize) * rate;
-}
-
 function estimate() {
-  const weight = Number($('weight').value);
-  const rate = Number($('rate').value);
-  const servingSize = Number($('servingSize').value);
-
   $('estimate').textContent =
     'Estimated protein: ' +
-    fmt(calculateProtein(weight, rate, servingSize));
+    fmt(
+      (Number($('weight').value) || 0) *
+      (Number($('rate').value) || 0) / 100
+    );
 }
 
 function presets() {
@@ -1017,9 +983,7 @@ $('foodCategory').onchange = () => {
 
 $('foodSearch').oninput = filterFoods;
   
-$('weight').oninput = estimate;
-$('rate').oninput = estimate;
-$('servingSize').oninput = estimate;
+$('weight').oninput = $('rate').oninput = estimate;
 
 $('date').onchange = $('period').onchange = render;
 
@@ -1055,7 +1019,6 @@ $('add').onclick = () => {
   const name = $('food').value;
   const w = Number($('weight').value);
   const r = Number($('rate').value);
-  const s = Number($('servingSize').value);
 
   if (!name) {
     return alert('Select a food first.');
@@ -1065,23 +1028,19 @@ $('add').onclick = () => {
     return alert('Enter a food weight greater than zero.');
   }
 
-  if (!Number.isFinite(s) || s <= 0) {
-    return alert('Enter a serving size greater than zero.');
-  }
-
   if (
     !$('rate').value.trim() ||
     !Number.isFinite(r) ||
     r < 0 ||
-    r > s
+    r > 100
   ) {
-    return alert('Protein must be between 0 and ' + s + ' g.');
+    return alert('Enter a protein rate between 0 and 100 g.');
   }
 
   meal.push({
     name,
     weight: w,
-    protein: calculateProtein(w, r, s)
+    protein: w * r / 100
   });
 
   mealRender();
