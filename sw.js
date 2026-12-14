@@ -2,7 +2,7 @@
 /* CACHE CONFIGURATION */
 
 const CACHE_PREFIX = 'maple-protein-';
-const CACHE = CACHE_PREFIX + 'v1.11';
+const CACHE = CACHE_PREFIX + 'v1.12';
 
 const FILES = [
   './',
