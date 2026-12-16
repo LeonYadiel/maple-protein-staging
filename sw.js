@@ -2,7 +2,7 @@
 /* CACHE CONFIGURATION */
 
 const CACHE_PREFIX = 'staging-maple-protein-';
-const CACHE = CACHE_PREFIX + '08c0ef498afd8d50e9db55a921f2ebf28f7459d6';
+const CACHE = CACHE_PREFIX + 'a219f450af1cbea930d8d09fc4bc3f7ec9503baa';
 
 const FILES = [
   './',
