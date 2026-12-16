@@ -298,6 +298,62 @@ input[readonly] {
   cursor: default;
 }
 
+/* COLLAPSIBLE APPLICATION CARDS */
+
+section.collapsible-card {
+  padding: 0;
+}
+
+.collapsible-card > details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 14px 18px;
+  font: 600 19px/1.5 "Noto Serif JP", Georgia, serif;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 18px;
+}
+
+.collapsible-card > details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible-card > details > summary::after {
+  content: '›';
+  color: var(--momiji);
+  font: 28px/1 system-ui, sans-serif;
+  transition: transform 200ms ease;
+}
+
+.collapsible-card > details[open] > summary {
+  color: var(--momiji);
+  border-bottom: 1px solid #D8CBB5;
+  border-radius: 18px 18px 0 0;
+}
+
+.collapsible-card > details[open] > summary::after {
+  transform: rotate(90deg);
+}
+
+details > summary:focus-visible {
+  outline: 2px solid var(--momiji);
+  outline-offset: -3px;
+}
+
+.panel-content {
+  padding: 14px 18px 18px;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-card > details > summary::after {
+    transition: none;
+  }
+}
+
 </style>
 </head>
 
@@ -336,8 +392,10 @@ input[readonly] {
 
 <!-- QUICK LOG -->
 
-<section>
-  <h2>Quick log</h2>
+<section class="collapsible-card">
+  <details id="quickLogPanel" data-panel open>
+    <summary>Quick log</summary>
+    <div class="panel-content">
 
   <input id="quickname"
     placeholder="Food or meal name">
@@ -347,18 +405,22 @@ input[readonly] {
     placeholder="Protein grams">
 
   <button id="quick">Log protein</button>
+  </div>
+  </details>
 </section>
 
 <!-- MEAL CALCULATOR -->
 
-<section>
-  <h2>Meal calculator</h2>
+<section class="collapsible-card">
+  <details id="mealCalculatorPanel" data-panel>
+    <summary>Meal calculator</summary>
+    <div class="panel-content">
 
   <input id="mealname" placeholder="Meal name">
 
   <!-- COLLAPSIBLE FOOD LIBRARY -->
 
-  <details class="food-library" id="foodLibraryPanel">
+  <details class="food-library" id="foodLibraryPanel" data-panel>
 
     <summary>🍱 Food Library</summary>
 
@@ -428,19 +490,27 @@ input[readonly] {
     Generic estimates; use package labels for greater
     accuracy. Weigh food in the preparation state selected.
   </small>
+  </div>
+  </details>
 </section>
 
 <!-- DAILY LOG -->
 
-<section>
-  <h2>Daily log</h2>
+<section class="collapsible-card">
+  <details id="dailyLogPanel" data-panel>
+    <summary>Daily log</summary>
+    <div class="panel-content">
   <div id="entries"></div>
+  </div>
+  </details>
 </section>
 
 <!-- INTAKE HISTORY -->
 
-<section>
-  <h2>Intake history</h2>
+<section class="collapsible-card">
+  <details id="historyPanel" data-panel>
+    <summary>Intake history</summary>
+    <div class="panel-content">
 
   <div class="stats" id="stats"></div>
 
@@ -458,12 +528,16 @@ input[readonly] {
     Totals include entries through the selected date;
     averages include unlogged days as zero.
   </small>
+  </div>
+  </details>
 </section>
 
 <!-- DATA MANAGEMENT -->
 
-<section>
-  <h2>Data</h2>
+<section class="collapsible-card">
+  <details id="dataPanel" data-panel>
+    <summary>Data</summary>
+    <div class="panel-content">
 
   <button id="export">Export backup</button>
 
@@ -481,6 +555,8 @@ input[readonly] {
       clearing site data may erase records.
     </small>
   </p>
+  </div>
+  </details>
 </section>
 
 <footer>
@@ -508,7 +584,6 @@ const categoryIcons = {
   seafood: '🐟',
   eggs: '🥚',
   dairy: '🥛',
-  eggs: '🥚',
   grains: '🍚',
   legumes: '🫘',
   vegetables: '🥬',
@@ -999,6 +1074,45 @@ function presets() {
     $('presets').add(new Option(p.name, i));
   });
 }
+
+/* INTERFACE PREFERENCES */
+
+// Path-scoped key keeps preferences separate across Pages environments.
+const panelPreferenceKey = 'mapleProteinPanelsV1:' + location.pathname.replace(/\/index\.html$/, '/');
+
+function initializePanels() {
+  const panels = [...document.querySelectorAll('details[data-panel]')];
+  let saved = {};
+
+  try {
+    const value = JSON.parse(localStorage.getItem(panelPreferenceKey));
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      saved = value;
+    }
+  } catch {
+    // Default states remain usable if storage is unavailable.
+  }
+
+  panels.forEach(panel => {
+    if (typeof saved[panel.id] === 'boolean') {
+      panel.open = saved[panel.id];
+    }
+  });
+
+  function savePanels() {
+    try {
+      localStorage.setItem(panelPreferenceKey, JSON.stringify(
+        Object.fromEntries(panels.map(panel => [panel.id, panel.open]))
+      ));
+    } catch {
+      // Collapsible controls still work without persistent storage.
+    }
+  }
+
+  panels.forEach(panel => panel.addEventListener('toggle', savePanels));
+}
+
+initializePanels();
 
 /* INITIALIZE APPLICATION */
 
