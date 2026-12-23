@@ -2,16 +2,22 @@
 /* CACHE CONFIGURATION */
 
 const CACHE_PREFIX = 'staging-maple-protein-';
-const CACHE = CACHE_PREFIX + 'b6b0386db78361bbcbacafa962a0365d9e435c2f';
+const CACHE = CACHE_PREFIX + '957fd63f8a554f8ea1929d325fb6659456e9b39a';
+
+/* AUTOMATIC PRECACHE INVENTORY */
 
 const FILES = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './data/foods.json'
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./data/foods.json"
 ];
+
+if (!Array.isArray(FILES) || FILES.length === 0) {
+  throw new Error("Offline cache inventory is missing.");
+}
 
 
 /* INSTALL SERVICE WORKER */
