@@ -2,7 +2,7 @@
 /* CACHE CONFIGURATION */
 
 const CACHE_PREFIX = 'staging-maple-protein-';
-const CACHE = CACHE_PREFIX + '957fd63f8a554f8ea1929d325fb6659456e9b39a';
+const CACHE = CACHE_PREFIX + '4289fbfc2402e59bfd9957d84b76d569087207ae';
 
 /* AUTOMATIC PRECACHE INVENTORY */
 
@@ -12,7 +12,8 @@ const FILES = [
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
-  "./data/foods.json"
+  "./data/foods.json",
+  "./css/base.css"
 ];
 
 if (!Array.isArray(FILES) || FILES.length === 0) {
