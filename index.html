@@ -230,7 +230,9 @@
 
 <!-- APPLICATION LOGIC -->
 
-<script>
+<script type="module">
+
+import { calculateProtein } from './js/modules/nutrition/calculator.js';
 
 const $ = id => document.getElementById(id);
 
@@ -696,24 +698,6 @@ function mealRender() {
 
   $('mealtotal').textContent =
     'Meal protein: ' + fmt(sum(meal));
-}
-
-/* CENTRALIZED PROTEIN CALCULATION */
-
-function calculateProtein(weight, rate, servingSize) {
-  if (
-    !Number.isFinite(weight) ||
-    !Number.isFinite(rate) ||
-    !Number.isFinite(servingSize) ||
-    weight <= 0 ||
-    servingSize <= 0 ||
-    rate < 0 ||
-    rate > servingSize
-  ) {
-    return 0;
-  }
-
-  return (weight / servingSize) * rate;
 }
 
 function estimate() {
