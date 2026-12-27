@@ -234,6 +234,14 @@
 
 import { calculateProtein } from './js/modules/nutrition/calculator.js';
 
+import {
+  loadData,
+  saveData,
+  loadPanelPreferences,
+  savePanelPreferences,
+  parseBackup
+} from './js/core/storage.js';
+
 const $ = id => document.getElementById(id);
 
 /* FOOD DATABASE */
@@ -469,32 +477,61 @@ async function loadFoodDatabase() {
   $('foodCategory').disabled = false;
 }
 
-let data = {
-  goal: 110,
-  logs: [],
-  presets: []
-};
+/* APPLICATION DATA INITIALIZATION */
 
+let data;
 let meal = [];
 
 try {
-  data = JSON.parse(
-    localStorage.getItem('mapleProteinStagingV1')
-  ) || data;
-} catch {}
+  const stored = loadData();
 
-/* LOCAL STORAGE */
+  data = stored ?? {
+    goal: 110,
+    logs: [],
+    presets: []
+  };
+} catch (error) {
+  console.error('Application data load failed:', error);
 
-function persist() {
+  alert(
+    'Unable to load saved records. ' +
+    'Application startup stopped to protect your data. ' +
+    'Do not clear browser storage.'
+  );
+
+  throw error;
+}
+
+
+/* LAST SUCCESSFUL DATA STATE */
+
+let lastSavedData = JSON.stringify(data);
+
+
+/* SAVE APPLICATION DATA */
+
+function persist(candidate = data) {
   try {
-    localStorage.setItem(
-      'mapleProteinStagingV1',
-      JSON.stringify(data)
-    );
-  } catch {
+    const snapshot = JSON.stringify(candidate);
+
+    saveData(candidate);
+
+    data = candidate;
+    lastSavedData = snapshot;
+
+    return true;
+  } catch (error) {
+    data = JSON.parse(lastSavedData);
+
+    console.error('Application data save failed:', error);
+
     alert(
-      'Browser storage unavailable. Export a backup before leaving.'
+      'Unable to save changes. ' +
+      'Your previous records have been retained. ' +
+      'Reload the application before continuing.'
     );
+
+    return false;
   }
 }
 
@@ -553,7 +590,8 @@ function render() {
   let entries = $('entries');
   entries.replaceChildren();
 
-  data.logs.filter(x => x.date === d).forEach(x => {
+    data.logs.forEach((x, index) => {
+    if (x.date !== d) return;
     let r = el('div', '');
     r.className = 'entry';
 
@@ -574,8 +612,10 @@ function render() {
     b.className = 'secondary';
 
     b.onclick = () => {
-      data.logs = data.logs.filter(y => y.id !== x.id);
-      persist();
+      data.logs.splice(index, 1);
+
+      if (!persist()) return;
+
       render();
     };
 
@@ -664,8 +704,11 @@ function log(name, protein, items) {
     items
   });
 
-  persist();
+  if (!persist()) return false;
+
   render();
+
+  return true;
 }
 
 /* MEAL CALCULATOR */
@@ -720,22 +763,21 @@ function presets() {
   });
 }
 
+
 /* INTERFACE PREFERENCES */
 
-// Path-scoped key keeps preferences separate across Pages environments.
-const panelPreferenceKey = 'mapleProteinPanelsV1:' + location.pathname.replace(/\/index\.html$/, '/');
-
 function initializePanels() {
-  const panels = [...document.querySelectorAll('details[data-panel]')];
+  const panels = [
+    ...document.querySelectorAll('details[data-panel]')
+  ];
+
   let saved = {};
 
   try {
-    const value = JSON.parse(localStorage.getItem(panelPreferenceKey));
-    if (value && typeof value === 'object' && !Array.isArray(value)) {
-      saved = value;
-    }
-  } catch {
-    // Default states remain usable if storage is unavailable.
+    saved = loadPanelPreferences(location.pathname);
+  } catch (error) {
+    console.error('Panel preferences unavailable:', error);
+    return;
   }
 
   panels.forEach(panel => {
@@ -746,18 +788,24 @@ function initializePanels() {
 
   function savePanels() {
     try {
-      localStorage.setItem(panelPreferenceKey, JSON.stringify(
-        Object.fromEntries(panels.map(panel => [panel.id, panel.open]))
-      ));
-    } catch {
-      // Collapsible controls still work without persistent storage.
+      savePanelPreferences(
+        location.pathname,
+        Object.fromEntries(
+          panels.map(panel => [panel.id, panel.open])
+        )
+      );
+    } catch (error) {
+      console.error('Panel preferences save failed:', error);
     }
   }
 
-  panels.forEach(panel => panel.addEventListener('toggle', savePanels));
+  panels.forEach(panel =>
+    panel.addEventListener('toggle', savePanels)
+  );
 }
 
 initializePanels();
+  
 
 /* INITIALIZE APPLICATION */
 
@@ -788,8 +836,14 @@ $('goal').onchange = () => {
 
   if (g > 0 && g <= 500) {
     data.goal = g;
-    persist();
+
+    if (!persist()) {
+      $('goal').value = data.goal;
+      return;
+    }
+
     render();
+    
   } else {
     $('goal').value = data.goal;
   }
@@ -801,7 +855,9 @@ $('quick').onclick = () => {
   let p = Number($('quickg').value);
 
   if (p > 0) {
-    log($('quickname').value || 'Quick protein', p);
+    if (!log($('quickname').value || 'Quick protein', p)) {
+      return;
+    }
     $('quickg').value = '';
     $('quickname').value = '';
   } else {
@@ -854,11 +910,13 @@ $('saveMeal').onclick = () => {
     return alert('Add ingredients first.');
   }
 
-  log(
+  if (!log(
     $('mealname').value || 'Meal',
     sum(meal),
     meal.slice()
-  );
+  )) {
+    return;
+  }
 
   meal = [];
   $('mealname').value = '';
@@ -893,7 +951,8 @@ $('preset').onclick = () => {
   } else {
     data.presets.push(newPreset);
   }
-  persist();
+  if (!persist()) return;
+
   presets();
 };
 
@@ -931,7 +990,8 @@ $('deletePreset').onclick = () => {
   data.presets.splice(index, 1);
 
   // Save changes and refresh dropdown
-  persist();
+  if (!persist()) return;
+
   presets();
 };
 
@@ -956,39 +1016,46 @@ $('export').onclick = () => {
 /* RESTORE BACKUP */
 
 $('import').onchange = async () => {
+  const input = $('import');
+  const file = input.files[0];
+
+  if (!file) return;
+
+  const before = lastSavedData;
+  let candidate;
+
   try {
-    let x = JSON.parse(
-      await $('import').files[0].text()
-    );
-
-    if (
-      !Array.isArray(x.logs) ||
-      !Array.isArray(x.presets) ||
-      !Number.isFinite(x.goal) ||
-      x.goal <= 0 ||
-      x.logs.some(
-        y =>
-          typeof y.date !== 'string' ||
-          !Number.isFinite(y.protein) ||
-          y.protein < 0
-      ) ||
-      x.presets.some(y => !Array.isArray(y.items))
-    ) {
-      throw Error();
-    }
-
-    if (confirm('Replace current records with backup?')) {
-      data = x;
-      persist();
-      $('goal').value = data.goal;
-      presets();
-      render();
-    }
+    candidate = parseBackup(await file.text());
   } catch {
-    alert('Invalid backup file.');
+    alert(
+      'Cannot read or validate this backup. ' +
+      'Nothing was restored.'
+    );
+    return;
+  } finally {
+    input.value = '';
   }
+
+  if (before !== lastSavedData) {
+    alert(
+      'Records changed while reading the backup. ' +
+      'Please try again.'
+    );
+    return;
+  }
+
+  if (!confirm('Replace current records with backup?')) {
+    return;
+  }
+
+  if (!persist(candidate)) return;
+
+  $('goal').value = data.goal;
+  presets();
+  render();
 };
 
+  
 /* START APPLICATION */
 
 estimate();

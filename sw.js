@@ -2,7 +2,7 @@
 /* CACHE CONFIGURATION */
 
 const CACHE_PREFIX = 'staging-maple-protein-';
-const CACHE = CACHE_PREFIX + 'e8d0e09a959c509016ba4690a4d3a9739242d413';
+const CACHE = CACHE_PREFIX + '39d4fee9ea6b029c764585e76ca852340e2c1e99';
 
 /* AUTOMATIC PRECACHE INVENTORY */
 
@@ -17,7 +17,8 @@ const FILES = [
   "./css/base.css",
   "./css/layout.css",
   "./css/components.css",
-  "./js/modules/nutrition/calculator.js"
+  "./js/modules/nutrition/calculator.js",
+  "./js/core/storage.js"
 ];
 
 if (!Array.isArray(FILES) || FILES.length === 0) {
