@@ -131,6 +131,8 @@ export function saveData(data) {
   localStorage.setItem(STORAGE_KEY, serialized);
 
   storageSnapshot = serialized;
+
+  return serialized;
 }
 
 
