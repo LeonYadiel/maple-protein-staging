@@ -1,15 +1,19 @@
 import { loadPanelPreferences, savePanelPreferences } from './storage.js';
 import { $ } from './dom.js';
 
-export function initializeSettings(getGoal, saveGoal) {
+export function initializeSettings(records) {
   initializePanels();
   const input = $('goal');
-  input.value = getGoal();
+  input.value = records.read().goal;
+
+  records.subscribe((next, before) => {
+    if (next.goal !== before.goal) input.value = next.goal;
+  });
 
   input.onchange = () => {
     const goal = Number(input.value);
-    if (!(goal > 0 && goal <= 500) || !saveGoal(goal)) {
-      input.value = getGoal();
+    if (!(goal > 0 && goal <= 500) || !records.setGoal(goal)) {
+      input.value = records.read().goal;
     }
   };
 }

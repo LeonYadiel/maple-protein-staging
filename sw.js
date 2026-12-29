@@ -2,7 +2,7 @@
 /* CACHE CONFIGURATION */
 
 const CACHE_PREFIX = 'staging-maple-protein-';
-const CACHE = CACHE_PREFIX + '9c989e3d91474ce5a842c67519f2e19773c4d3f9';
+const CACHE = CACHE_PREFIX + 'c5163579e953b7bbb1dc61363c16edbd8daa778a';
 
 /* AUTOMATIC PRECACHE INVENTORY */
 
@@ -26,6 +26,9 @@ const FILES = [
   "./js/core/settings.js",
   "./js/modules/nutrition/dashboard.js",
   "./js/modules/nutrition/food-library.js",
+  "./js/core/records.js",
+  "./js/core/backups.js",
+  "./js/modules/nutrition/logging.js",
   "./js/app.js"
 ];
 

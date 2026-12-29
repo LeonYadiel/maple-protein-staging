@@ -1,39 +1,67 @@
 import { $, el, fmt } from '../../core/dom.js';
 import { day, getHistory } from './history.js';
+import { sumProtein } from './nutrition.js';
 
-export function initializeDashboard(refresh) {
-  $('date').value = day(new Date());
-  $('date').onchange = refresh;
-  $('period').onchange = refresh;
+export function initializeDashboard(records) {
+  const date = $('date');
+  const period = $('period');
+  const panel = $('historyPanel');
+  date.value = day(new Date());
+
+  function refreshHistory() {
+    if (!panel.open) return;
+    if (!date.value) {
+      $('stats').replaceChildren();
+      $('chart').replaceChildren();
+      $('averages').textContent = '';
+      return;
+    }
+    const { logs, goal } = records.read();
+    renderHistory(getHistory(logs, date.value, Number(period.value)), goal);
+  }
+
+  let total = 0;
+
+  function refreshDay() {
+    const { logs, goal } = records.read();
+    const selected = date.value;
+    const entries = selected ? logs.filter(entry => entry.date === selected) : [];
+    renderEntries(entries, records.remove);
+    total = sumProtein(entries);
+    renderProgress(total, goal);
+    refreshHistory();
+  }
+
+  date.onchange = refreshDay;
+  period.onchange = refreshHistory;
+  panel.addEventListener('toggle', refreshHistory);
+  records.subscribe((next, before) => {
+    if (next.logs !== before.logs) {
+      refreshDay();
+    } else if (next.goal !== before.goal) {
+      renderProgress(total, next.goal);
+      refreshHistory();
+    }
+  });
+
+  refreshDay();
+  return () => date.value;
 }
 
-export function renderDashboard(data, onDelete) {
-  let d = $('date').value;
-
-  if (!d) return;
-
-  const {
-    today: v,
-    week: wt,
-    month: mt,
-    weekAverage,
-    monthAverage,
-    chart
-  } = getHistory(data.logs, d, Number($('period').value));
-  let g = data.goal;
-
+function renderProgress(v, g) {
   $('today').textContent = fmt(v) + ' / ' + fmt(g);
   $('progress').max = g;
   $('progress').value = v;
 
   $('remaining').textContent =
     v >= g ? 'Goal reached!' : fmt(g - v) + ' remaining';
+}
 
+function renderEntries(logs, onDelete) {
   let entries = $('entries');
   entries.replaceChildren();
 
-  data.logs.forEach((x, index) => {
-    if (x.date !== d) return;
+  logs.forEach(x => {
     let r = el('div', '');
     r.className = 'entry';
 
@@ -53,7 +81,7 @@ export function renderDashboard(data, onDelete) {
     let b = el('button', 'Delete');
     b.className = 'secondary';
 
-    b.onclick = () => onDelete(index);
+    b.onclick = () => onDelete(x);
 
     r.append(desc, b);
     entries.append(r);
@@ -62,6 +90,12 @@ export function renderDashboard(data, onDelete) {
   if (!entries.children.length) {
     entries.textContent = 'No meals logged yet.';
   }
+}
+
+function renderHistory(summary, g) {
+  const {
+    today: v, week: wt, month: mt, weekAverage, monthAverage, chart
+  } = summary;
 
   $('stats').replaceChildren();
 
