@@ -42,6 +42,18 @@ export function loadData() {
 
 /* VALIDATE APPLICATION DATA BEFORE SAVING */
 
+function validateOptionalNutrients(record) {
+  for (const key of ['calories', 'carbs', 'fat']) {
+    const value = record[key];
+
+    if (value === undefined || value === null) continue;
+
+    if (!Number.isFinite(value) || value < 0) {
+      throw new Error(`Invalid ${key}.`);
+    }
+  }
+}
+
 function validateData(data) {
   if (
     !data ||
@@ -60,7 +72,7 @@ function validateData(data) {
     if (!Array.isArray(items)) {
       throw new Error('Invalid ingredient list.');
     }
-
+    
     for (const item of items) {
       if (
         !item ||
@@ -72,6 +84,8 @@ function validateData(data) {
       ) {
         throw new Error('Invalid ingredient.');
       }
+      
+      validateOptionalNutrients(item);
     }
   }
 
@@ -85,6 +99,8 @@ function validateData(data) {
     ) {
       throw new Error('Invalid protein log entry.');
     }
+
+    validateOptionalNutrients(entry);
 
     if (entry.items !== undefined) {
       validateItems(entry.items);

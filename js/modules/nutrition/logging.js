@@ -5,27 +5,25 @@ import { copyPreset, preparePreset, removePreset } from './presets.js';
 export function initializeLogging(records, getDate) {
   let meal = [];
 
-  /* PROTEIN LOGGING */
+  /* NUTRITION LOGGING */
 
-  function log(name, protein, items) {
+  function log(entry) {
     const date = getDate();
+
     if (
       !date ||
-      !Number.isFinite(protein) ||
-      protein <= 0
+      !Number.isFinite(entry.protein) ||
+      entry.protein <= 0
     ) {
-      return alert('Enter a date and positive protein amount.');
+      alert('Enter a date and positive protein amount.');
+      return false;
     }
 
-    const entry = {
+    return records.append({
+      ...entry,
       id: Date.now() + Math.random(),
-      date,
-      name,
-      protein,
-      items
-    };
-
-    return records.append(entry);
+      date
+    });
   }
 
   /* MEAL CALCULATOR */
@@ -76,9 +74,12 @@ export function initializeLogging(records, getDate) {
     const p = Number($('quickg').value);
 
     if (p > 0) {
-      if (!log($('quickname').value || 'Quick protein', p)) {
-        return;
-      }
+      const entry = {
+        name: $('quickname').value || 'Quick protein',
+        protein: p
+      };
+
+      if (!log(entry)) return;
       $('quickg').value = '';
       $('quickname').value = '';
     } else {
@@ -93,9 +94,7 @@ export function initializeLogging(records, getDate) {
 
     if (!entry) return alert('Add ingredients first.');
 
-    if (!log(entry.name, entry.protein, entry.items)) {
-      return;
-    }
+    if (!log(entry)) return;
 
     meal = [];
     $('mealname').value = '';

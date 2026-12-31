@@ -1,5 +1,8 @@
 import { $, fmt } from '../../core/dom.js';
-import { calculateProtein } from './calculator.js';
+import {
+  calculateProtein,
+  calculateNutrition
+} from './calculator.js';
 import {
   filterFoodRecords,
   fetchFoodRecords,
@@ -228,7 +231,25 @@ export function initializeFoodLibrary(onAdd) {
 
     if (error) return alert(error);
 
-    onAdd(item);
+    if (item.name === 'Custom food') {
+      onAdd(item);
+    } else {
+      const food = foodLibrary.find(
+        row => row.name === item.name
+      );
+
+      if (!food) {
+        return alert('Select a food from the library.');
+      }
+
+      const nutrients = calculateNutrition(
+        item.weight,
+        food
+      );
+
+      onAdd({ ...item, ...nutrients });
+    }
+    
     $('weight').value = '';
     estimate();
   };
