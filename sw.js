@@ -2,7 +2,7 @@
 /* CACHE CONFIGURATION */
 
 const CACHE_PREFIX = 'staging-maple-protein-';
-const CACHE = CACHE_PREFIX + '497f83598a351b8ab3d8d62cc7f44c938c058721';
+const CACHE = CACHE_PREFIX + '1e8b873cad6e4c5e7f39695114e236c5cf2846d2';
 
 /* AUTOMATIC PRECACHE INVENTORY */
 
@@ -39,67 +39,57 @@ if (!Array.isArray(FILES) || FILES.length === 0) {
 
 /* INSTALL SERVICE WORKER */
 
-self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then(c => c.addAll(FILES))
-      .then(() => self.skipWaiting())
+self.addEventListener('install', event => {
+  const requests = FILES.map(path =>
+    new Request(new URL(path, self.registration.scope), {
+      cache: 'reload'
+    })
+  );
+
+  event.waitUntil(
+    caches.open(CACHE).then(cache => cache.addAll(requests))
   );
 });
 
 
 /* ACTIVATE SERVICE WORKER */
 
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys =>
-        Promise.all(
-          keys
-            .filter(k =>
-              k.startsWith(CACHE_PREFIX) &&
-              k !== CACHE
-            )
-            .map(k => caches.delete(k))
-        )
-      )
-      .then(() => self.clients.claim())
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys => Promise.all(
+      keys
+        .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+        .map(key => caches.delete(key))
+    ))
   );
 });
 
 
-/* NETWORK AND OFFLINE HANDLING */
+/* SERVE THE ACTIVE RELEASE */
 
-self.addEventListener('fetch', e => {
+async function serve(request) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(request);
 
-  if (
-    e.request.method !== 'GET' ||
-    !e.request.url.startsWith(self.registration.scope)
-  ) {
-    return;
+  if (cached) return cached;
+
+  if (request.mode === 'navigate') {
+    const page = await cache.match('./index.html');
+
+    if (page) return page;
   }
 
-  e.respondWith(
-    fetch(e.request)
-      .catch(async () => {
+  return fetch(request);
+}
 
-        const cache = await caches.open(CACHE);
 
-        const cached = await cache.match(e.request);
+self.addEventListener('fetch', event => {
+  const { request } = event;
 
-        if (cached) {
-          return cached;
-        }
-
-        if (e.request.mode === 'navigate') {
-          const fallback = await cache.match('./index.html');
-
-          return fallback || Response.error();
-        }
-
-        return Response.error();
-
-      })
-  );
-
+  if (
+    request.method === 'GET' &&
+    request.url.startsWith(self.registration.scope)
+  ) {
+    event.respondWith(serve(request));
+  }
 });
